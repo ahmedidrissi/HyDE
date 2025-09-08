@@ -334,3 +334,30 @@ if [ "$quiet" = true ]; then
 else
   "${LIB_DIR}/hyde/wallpaper.sh" -s "$(readlink "${HYDE_THEME_DIR}/wall.set")" --global
 fi
+
+# // hyprlock wallpaper
+
+HYPRLOCK_CONF="$HOME/.config/hypr/hyprlock/HyDE.conf"
+HYPRLOCK_WALL="${HYDE_THEME_DIR}/wall.hyprlock.png"
+
+# fallback to the theme's wall.set if wall.hyprlock.png is missing
+if [ -f "$HYPRLOCK_WALL" ]; then
+    WALLPAPER="$HYPRLOCK_WALL"
+else
+    WALLPAPER="$(readlink "${HYDE_THEME_DIR}/wall.set")"
+    print_log -sec "theme" -warn "hyprlock" "no wall.hyprlock.png found, using wall.set"
+fi
+
+
+if [ -f "$HYPRLOCK_CONF" ]; then
+  # Replace if exists, otherwise append
+  if grep -q '^\$BACKGROUND_PATH=' "$HYPRLOCK_CONF"; then
+    sed -i "s|^\$BACKGROUND_PATH=.*|\$BACKGROUND_PATH=$WALLPAPER|" "$HYPRLOCK_CONF"
+  else
+    echo "\$BACKGROUND_PATH=$WALLPAPER" >> "$HYPRLOCK_CONF"
+  fi
+else
+  echo "\$BACKGROUND_PATH=$WALLPAPER" > "$HYPRLOCK_CONF"
+fi
+
+print_log -sec "theme" -stat "hyprlock" "wallpaper set to $WALLPAPER"
